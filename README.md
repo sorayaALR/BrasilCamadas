@@ -6,9 +6,16 @@ Projeto de portfólio que integra dados públicos para explorar desigualdade, in
 
 A primeira etapa baixa e transforma o arquivo municipal básico do Censo Demográfico 2022 do IBGE. O arquivo bruto fica em `data/raw`, o CSV extraído em `data/staging` e a tabela padronizada em `data/curated`.
 
-O pipeline inicial usa somente a biblioteca padrão do Python para facilitar a reprodução antes da adoção de DuckDB, Parquet e da camada do dashboard.
+O pipeline inicial usa somente a biblioteca padrão do Python. A integração do SNIS usa pandas e xlrd para ler as planilhas oficiais antigas no formato `.xls`.
 
 ## Como executar
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e ".[data,dev]"
+```
+
+Depois, execute o Censo:
 
 ```powershell
 python scripts/ingest_censo_basico.py
@@ -27,6 +34,18 @@ Para rodar as validações:
 python -m unittest discover -s tests -v
 ```
 
+Para consolidar o componente de água e esgoto do SNIS, depois de os arquivos terem sido extraídos em `data/staging/snis`:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/ingest_snis_agua_esgoto.py
+```
+
+O comando produz três camadas:
+
+- `data/curated/snis/snis_agua_esgoto_prestador.csv`: indicadores no nível original do prestador e município;
+- `data/curated/snis/snis_agua_esgoto_municipio.csv`: resumo municipal sem médias artificiais;
+- `data/marts/municipios_censo_snis.csv`: Censo 2022 integrado ao resumo municipal do SNIS.
+
 ## Saída da primeira etapa
 
 `data/curated/ibge/censo_2022_municipio.csv` contém uma linha por município e as colunas padronizadas:
@@ -44,4 +63,3 @@ python -m unittest discover -s tests -v
 ## Documentação
 
 A especificação do produto, fontes, modelo de dados, indicadores e roadmap está em [`documentacao-brasil-em-camadas.md`](documentacao-brasil-em-camadas.md).
-

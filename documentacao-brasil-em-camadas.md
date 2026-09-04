@@ -149,6 +149,12 @@ As perguntas abaixo orientam o dashboard e evitam a criação de gráficos sem p
 
 **Limitação importante:** o SNIS informa que os dados são coletados anualmente junto a municípios e prestadores, e a cobertura pode variar por componente e ano. Ausência de registro não deve ser convertida automaticamente em zero. A cobertura deve aparecer no dashboard.
 
+**Implementação desta fase:** a primeira integração usa as tabelas do Diagnóstico de Água e Esgoto 2022, publicado em 2023. Foram selecionados os indicadores `IN055`, `IN023`, `IN056`, `IN024`, `IN047`, `IN015`, `IN016`, `IN046` e `IN049`. O detalhe por prestador é preservado; no resumo municipal, valores diferentes entre prestadores são sinalizados como ambíguos e não são promediados.
+
+**Disponibilidade observada:** na edição oficial processada, `IN055`, `IN056`, `IN015`, `IN016`, `IN046` e `IN049` possuem valores em registros municipais válidos. `IN023`, `IN024` e `IN047` foram mantidos no esquema por rastreabilidade, mas não apresentaram valores municipais válidos; essa ausência será tratada como dado ausente no dashboard, e não como zero.
+
+**Controle adicional:** percentuais fora de 0–100 não são corrigidos automaticamente. Eles permanecem no dado curado e recebem a flag `flag_valores_fora_faixa` para inspeção e transparência no dashboard.
+
 ### 5.4 Educação: IDEB e Censo Escolar — Inep
 
 **Papel:** representar resultados educacionais e, opcionalmente, estrutura da educação básica.
