@@ -4,6 +4,7 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
+*.egg-info/
 
 # Dados baixados e artefatos locais do pipeline
 data/raw/*
@@ -18,4 +19,3 @@ data/marts/*
 # Arquivos locais e segredos
 .env
 .DS_Store
-

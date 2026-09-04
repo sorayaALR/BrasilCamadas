@@ -155,6 +155,8 @@ As perguntas abaixo orientam o dashboard e evitam a criação de gráficos sem p
 
 **Controle adicional:** percentuais fora de 0–100 não são corrigidos automaticamente. Eles permanecem no dado curado e recebem a flag `flag_valores_fora_faixa` para inspeção e transparência no dashboard.
 
+**Dashboard MVP implementado:** a primeira versão visual usa o mart `data/marts/municipios_censo_snis.csv` e apresenta filtros por região/UF, mapa de contexto com mediana por UF, ranking municipal, perfil comparativo contra a mediana nacional e um bloco de qualidade. A malha municipal detalhada fica planejada para a próxima iteração geográfica.
+
 ### 5.4 Educação: IDEB e Censo Escolar — Inep
 
 **Papel:** representar resultados educacionais e, opcionalmente, estrutura da educação básica.

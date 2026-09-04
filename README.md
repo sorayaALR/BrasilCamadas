@@ -40,6 +40,14 @@ Para consolidar o componente de água e esgoto do SNIS, depois de os arquivos te
 .\.venv\Scripts\python.exe scripts/ingest_snis_agua_esgoto.py
 ```
 
+Para abrir o dashboard local:
+
+```powershell
+.\.venv\Scripts\python.exe -m streamlit run dashboard\app.py
+```
+
+A primeira versão traz filtros por região e UF, mapa de contexto por UF, ranking municipal, perfil comparativo e bloco de qualidade dos dados.
+
 O comando produz três camadas:
 
 - `data/curated/snis/snis_agua_esgoto_prestador.csv`: indicadores no nível original do prestador e município;
