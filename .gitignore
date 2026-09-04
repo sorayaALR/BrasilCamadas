@@ -1,0 +1,21 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Dados baixados e artefatos locais do pipeline
+data/raw/*
+data/staging/*
+data/curated/*
+data/marts/*
+!data/raw/.gitkeep
+!data/staging/.gitkeep
+!data/curated/.gitkeep
+!data/marts/.gitkeep
+
+# Arquivos locais e segredos
+.env
+.DS_Store
+
