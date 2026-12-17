@@ -19,3 +19,7 @@ data/marts/*
 # Arquivos locais e segredos
 .env
 .DS_Store
+
+# Arquivos locais de distribuição e instruções de trabalho
+*.zip
+INSTRUCOES_CODEX_DASHBOARD_MUNICIPAL.md

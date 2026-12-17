@@ -2,10 +2,10 @@
 
 ## Desigualdade, infraestrutura e qualidade de vida nos municípios brasileiros
 
-**Status:** Documento inicial do projeto  
-**Versão:** 0.1  
+**Status:** Documento consolidado da aplicação
+**Versão:** 1.0
 **Data:** 2026-09-04  
-**Escopo inicial:** Brasil, análise municipal, dashboard web interativo
+**Escopo:** Brasil, análise municipal, painel web interativo
 
 ## 1. Resumo executivo
 
@@ -13,7 +13,7 @@ O **Brasil em Camadas** será um projeto de dados para portfólio que integra ba
 
 > Como variam as condições de vida, a infraestrutura de saneamento e os resultados educacionais entre os municípios brasileiros?
 
-O produto final será um dashboard interativo com mapa, rankings, comparações e perfil detalhado de cada município. A primeira versão terá caráter **descritivo e exploratório**: ela mostrará padrões, diferenças e lacunas de cobertura, mas não afirmará que uma variável causa outra.
+A aplicação é um painel interativo com mapa, rankings, comparações e perfil territorial dos municípios. A análise é **descritiva**: mostra padrões, diferenças e lacunas de cobertura, mas não afirma que uma variável causa outra.
 
 O projeto foi desenhado para demonstrar:
 
@@ -43,7 +43,7 @@ Dados públicos relevantes estão espalhados em portais diferentes, com estrutur
 - pessoas interessadas em dados públicos e políticas públicas;
 - usuários que desejam comparar municípios de forma visual e transparente.
 
-### Usuário principal da primeira versão
+### Público principal
 
 Uma pessoa que escolhe um município, estado ou região e quer entender rapidamente seu perfil, seus indicadores e sua posição relativa no Brasil.
 
@@ -64,7 +64,7 @@ Construir um painel municipal confiável, visualmente atraente e tecnicamente re
 
 ## 4. Perguntas analíticas
 
-As perguntas abaixo orientam o dashboard e evitam a criação de gráficos sem propósito.
+As perguntas abaixo orientam o painel e evitam a criação de gráficos sem propósito.
 
 ### Visão nacional
 
@@ -96,7 +96,7 @@ As perguntas abaixo orientam o dashboard e evitam a criação de gráficos sem p
 
 **Papel:** base de referência territorial, populacional e domiciliar.
 
-**Dados esperados para o MVP:**
+**Dados integrados nesta camada:**
 
 - população residente;
 - distribuição demográfica selecionada;
@@ -134,7 +134,7 @@ As perguntas abaixo orientam o dashboard e evitam a criação de gráficos sem p
 
 **Papel:** complementar o Censo com informações operacionais e indicadores de abastecimento de água, esgotamento sanitário, resíduos sólidos e, quando viável, drenagem.
 
-**Dados esperados para o MVP:**
+**Dados integrados nesta camada:**
 
 - cobertura de abastecimento de água;
 - cobertura de coleta e tratamento de esgoto;
@@ -147,21 +147,21 @@ As perguntas abaixo orientam o dashboard e evitam a criação de gráficos sem p
 
 **Fonte oficial:** [SNIS — Ministério das Cidades](https://www.gov.br/cidades/pt-br/acesso-a-informacao/acoes-e-programas/saneamento/snis).
 
-**Limitação importante:** o SNIS informa que os dados são coletados anualmente junto a municípios e prestadores, e a cobertura pode variar por componente e ano. Ausência de registro não deve ser convertida automaticamente em zero. A cobertura deve aparecer no dashboard.
+**Limitação importante:** o SNIS informa que os dados são coletados anualmente junto a municípios e prestadores, e a cobertura pode variar por componente e ano. Ausência de registro não deve ser convertida automaticamente em zero. A cobertura aparece no painel.
 
 **Implementação desta fase:** a primeira integração usa as tabelas do Diagnóstico de Água e Esgoto 2022, publicado em 2023. Foram selecionados os indicadores `IN055`, `IN023`, `IN056`, `IN024`, `IN047`, `IN015`, `IN016`, `IN046` e `IN049`. O detalhe por prestador é preservado; no resumo municipal, valores diferentes entre prestadores são sinalizados como ambíguos e não são promediados.
 
-**Disponibilidade observada:** na edição oficial processada, `IN055`, `IN056`, `IN015`, `IN016`, `IN046` e `IN049` possuem valores em registros municipais válidos. `IN023`, `IN024` e `IN047` foram mantidos no esquema por rastreabilidade, mas não apresentaram valores municipais válidos; essa ausência será tratada como dado ausente no dashboard, e não como zero.
+**Disponibilidade observada:** na edição oficial processada, `IN055`, `IN056`, `IN015`, `IN016`, `IN046` e `IN049` possuem valores em registros municipais válidos. `IN023`, `IN024` e `IN047` foram mantidos no esquema por rastreabilidade, mas não apresentaram valores municipais válidos; essa ausência é tratada como dado ausente no painel, e não como zero.
 
-**Controle adicional:** percentuais fora de 0–100 não são corrigidos automaticamente. Eles permanecem no dado curado e recebem a flag `flag_valores_fora_faixa` para inspeção e transparência no dashboard.
+**Controle adicional:** percentuais fora de 0–100 não são corrigidos automaticamente. Eles permanecem no dado curado e recebem a flag `flag_valores_fora_faixa` para inspeção e transparência no painel.
 
-**Dashboard MVP implementado:** a primeira versão visual usa o mart `data/marts/municipios_censo_snis.csv` e apresenta filtros por região/UF, mapa de contexto com mediana por UF, ranking municipal, perfil comparativo contra a mediana nacional e um bloco de qualidade. A malha municipal detalhada fica planejada para a próxima iteração geográfica.
+**Painel entregue:** a aplicação usa o mart `data/marts/municipios_brasil_camadas.csv` e apresenta, em uma única página, filtros por região/UF, indicadores separados e cruzados, mapa de contexto com mediana por UF, rankings municipais por área e bloco de qualidade. A malha municipal detalhada permanece como extensão geográfica.
 
 ### 5.4 Educação: IDEB e Censo Escolar — Inep
 
 **Papel:** representar resultados educacionais e, opcionalmente, estrutura da educação básica.
 
-**Escolha do MVP:** começar com o **IDEB 2023** por município e etapa, adicionando variáveis simples do Censo Escolar apenas quando a integração estiver estável.
+**Escolha atual:** usar o **IDEB 2025** por município e etapa, adicionando variáveis simples do Censo Escolar em uma extensão posterior.
 
 **Dados esperados:**
 
@@ -177,33 +177,50 @@ As perguntas abaixo orientam o dashboard e evitam a criação de gráficos sem p
 
 **Limitações:** o IDEB é divulgado apenas quando os critérios de participação e cálculo são atendidos. Um município sem IDEB divulgado não deve ser rankeado como se tivesse desempenho zero. A nota técnica do IDEB deve ser consultada e arquivada junto ao projeto.
 
-### 5.5 Módulo opcional futuro: saúde — DATASUS
+### 5.5 Saúde — CNES e DATASUS
 
-**Papel:** acrescentar uma dimensão de saúde pública após a primeira versão estar validada.
+**Papel:** acrescentar uma dimensão de saúde pública ao painel, começando pela estrutura cadastrada no território.
 
-**Possíveis variáveis:** internações, produção ambulatorial, estabelecimentos e leitos, sempre com denominadores e ano de referência.
+**Escolha atual:** usar o [CNES — Cadastro Nacional de Estabelecimentos de Saúde](https://dadosabertos.saude.gov.br/dataset/cnes-cadastro-nacional-de-estabelecimentos-de-saude) para contar estabelecimentos por município e, quando o arquivo escolhido permitir, UBS e leitos.
 
-**Fonte oficial:** [Sistemas de Informação de Saúde do SUS — Ministério da Saúde](https://www.gov.br/saude/pt-br/acesso-a-informacao/sic/dados-em-transparencia-ativa/saes).
+**Interpretação:** o CNES representa cadastro e estrutura informada; não mede sozinho acesso, qualidade, tempo de espera ou desfechos de saúde. O painel complementa a estrutura com o [SIM/Mortalidade](https://dadosabertos.saude.gov.br/dataset/sim), usando óbitos não fetais de 2023 por município de residência e recortes de causas externas, agressões e trânsito.
 
-**Por que fica fora do MVP:** os dados do DATASUS possuem várias tabelas, classificações, atualizações e regras de interpretação. Incluir saúde cedo demais aumentaria o risco de uma integração superficial.
+**Indicadores derivados:** taxas de mortalidade por 100 mil habitantes usam a população do Censo 2022 como denominador. São medidas descritivas e não substituem indicadores oficiais de risco ou qualidade assistencial.
+
+### 5.6 Segurança — Sinesp/DNSP
+
+**Papel:** apresentar violência letal por município com uma fonte nacional comparável, mantendo o período e a causa original preservados. Ocorrências policiais do Sinesp/DNSP ficam como extensão complementar.
+
+**Fonte oficial:** [Dados Nacionais de Segurança Pública — Municípios](https://dados.mj.gov.br/dataset/sistema-nacional-de-estatisticas-de-seguranca-publica), do Ministério da Justiça e Segurança Pública.
+
+**Página oficial de distribuição:** [DNSP — Base de Dados](https://www.gov.br/mj/pt-br/assuntos/sua-seguranca/seguranca-publica/estatistica/dados-nacionais-1/dnsp-base-de-dados).
+
+**Indicadores iniciais:** mortes por agressão e mortes no trânsito, derivados da causa básica CID-10 nos microdados anonimizados do SIM/MS. As taxas por 100 mil habitantes são calculadas somente na camada analítica, usando população de referência e mantendo a contagem original.
+
+**Limitação:** os dados são registros reportados pelos estados e podem refletir diferenças de cobertura, registro e revisão. Não serão apresentados como probabilidade ou como medida isolada de risco individual.
+
+**Status da integração:** o SIM/MS já está baixado, agregado e integrado ao mart para todos os 5.570 municípios. O adaptador do XLSX municipal Sinesp/DNSP e seus testes continuam prontos, mas a fonte policial legada depende de disponibilidade do portal.
 
 ## 6. Decisão de período
 
 O projeto terá dois tipos de tempo:
 
-1. **Ano de referência do fenômeno:** por exemplo, Censo 2022, SNIS 2022 e IDEB 2023.
+1. **Ano de referência do fenômeno:** por exemplo, Censo 2022, SNIS 2022, IDEB 2025 e SIM 2023.
 2. **Data de publicação ou extração:** momento em que o arquivo foi baixado ou consultado.
 
-O dashboard deve deixar claro quando os anos não coincidem. A primeira versão não deve apresentar os indicadores como se fossem uma fotografia do mesmo período.
+O painel deve deixar claro quando os anos não coincidem e não deve apresentar os indicadores como se fossem uma fotografia do mesmo período.
 
-### Recorte recomendado do MVP
+### Recorte de referência
 
 | Fonte | Recorte inicial | Uso |
 |---|---:|---|
 | IBGE Censo | 2022 | população, domicílios, rendimento e contexto |
 | IBGE Malha | versão compatível com 2022 | mapa e chave geográfica |
 | SNIS | 2022 ou edição estável mais próxima documentada | saneamento |
-| Inep IDEB | 2023 | educação |
+| Inep IDEB | 2025 | educação |
+| Ministério da Saúde CNES | período mais recente do arquivo | estrutura de saúde |
+| Ministério da Saúde SIM | 2023 | mortalidade e violência letal |
+| MJSP Sinesp/DNSP | período do arquivo municipal | registros de segurança |
 
 Na implementação, o ano do SNIS deve ser confirmado a partir do arquivo efetivamente baixado. O documento deve ser atualizado com o nome exato da edição escolhida.
 
@@ -245,7 +262,7 @@ Usar o **código IBGE de sete dígitos do município** como chave de integraçã
 raw/          arquivos originais, sem alterações
 staging/      arquivos padronizados e tipados
 curated/      tabelas limpas por fonte
-marts/        tabelas prontas para o dashboard
+marts/        tabelas prontas para o painel
 docs/         dicionários, notas técnicas e decisões
 ```
 
@@ -269,7 +286,7 @@ Uma linha por município, ano, etapa e rede, conforme a granularidade do arquivo
 
 #### `fct_indicadores_municipio`
 
-Tabela final para consumo do dashboard, com indicadores normalizados, benchmarks, flags de cobertura e campos de apresentação.
+Tabela final para consumo do painel, com indicadores normalizados, referências de comparação, flags de cobertura e campos de apresentação.
 
 #### `dim_indicador`
 
@@ -290,58 +307,37 @@ Os nomes abaixo são nomes de produto. Os códigos e variáveis oficiais devem s
 | `coleta_residuos` | indicador de coleta conforme definição do SNIS | % | maior é melhor |
 | `ideb_anos_iniciais` | IDEB divulgado para a etapa | 0–10 | maior é melhor |
 | `ideb_anos_finais` | IDEB divulgado para a etapa | 0–10 | maior é melhor |
+| `qtd_obitos_agressoes` | óbitos não fetais cuja causa básica está classificada como agressão no SIM | óbitos | menor é melhor |
+| `taxa_mortalidade_agressoes_100k` | óbitos por agressão por 100 mil habitantes | por 100 mil hab. | menor é melhor |
+| `estabelecimentos_saude_10k` | estabelecimentos cadastrados no CNES por 10 mil habitantes | por 10 mil hab. | maior é melhor, como oferta |
 | `cobertura_dados` | proporção de indicadores disponíveis para o município | % | maior é melhor |
+| `indice_integracao_areas` | média dos percentis das quatro áreas disponíveis para o município | 0–100 | maior é melhor, comparativo |
 
 ### Índice sintético
 
-Um índice de qualidade de vida poderá ser criado somente depois que os indicadores individuais estiverem validados. Se for criado:
+O painel calcula um índice integrado das quatro áreas para organizar a comparação, mas ele não é um índice oficial de qualidade de vida. A composição atual usa pesos iguais entre saneamento, educação, oferta cadastrada de saúde e segurança por menor taxa de mortes por agressão.
 
-- terá pesos publicados;
-- terá normalização documentada;
-- mostrará o resultado por dimensão, não apenas uma nota única;
-- não substituirá os indicadores originais;
-- não será apresentado como medida oficial do governo;
-- incluirá análise de sensibilidade a diferentes pesos;
-- excluirá ou sinalizará municípios com cobertura insuficiente.
+- o cálculo usa percentis municipais, em escala de 0 a 100;
+- o município precisa ter pelo menos três dimensões válidas para entrar no cruzamento;
+- a cobertura e os anos de referência ficam visíveis na tela;
+- o índice não substitui os indicadores originais nem deve ser usado sozinho para decisão pública;
+- uma etapa futura deverá testar pesos alternativos e analisar a sensibilidade do ranking.
 
-Para o MVP, a recomendação é priorizar um **painel de dimensões** e deixar o índice como recurso experimental.
+## 10. Estrutura do painel
 
-## 10. Estrutura do dashboard
+### Página única — Brasil em Camadas
 
-### Página 1 — Panorama do Brasil
+A experiência atual concentra a análise em uma única página rolável, sem abas que escondam os dados. A ordem narrativa é:
 
-- título e narrativa do projeto;
-- filtros de UF, região, porte populacional e ano;
-- KPIs nacionais;
-- mapa coroplético por indicador;
-- distribuição dos municípios por faixas;
-- aviso de cobertura e anos de referência.
+- filtros de região, UF, porte populacional e indicador;
+- KPIs nacionais e cobertura das quatro dimensões;
+- quatro cartões com saneamento, educação, saúde e segurança separados;
+- mapa e comparação regional do indicador selecionado;
+- KPIs cruzados, dispersão educação × saneamento e ranking de equilíbrio;
+- rankings de cidades por área, com corte mínimo de população para reduzir distorções;
+- tabela de qualidade, fontes, anos de referência e limitações.
 
-### Página 2 — Perfil do município
-
-- busca por município;
-- população e contexto;
-- cards de saneamento e educação;
-- comparação com estado, região e grupo de porte semelhante;
-- gráfico de barras ou radar por dimensão;
-- bloco de qualidade dos dados;
-- fonte e definição ao lado de cada indicador.
-
-### Página 3 — Comparar municípios
-
-- seleção de dois a cinco municípios;
-- tabela comparativa;
-- gráfico de dispersão entre duas dimensões;
-- benchmark configurável;
-- opção de exportar a comparação.
-
-### Página 4 — Gaps e cobertura
-
-- ranking de maiores gaps por dimensão;
-- mapa de municípios sem dados;
-- percentual de cobertura por fonte;
-- alertas de indicadores não comparáveis;
-- nota metodológica curta e link para documentação completa.
+O perfil individual de município e a comparação avançada ficam como próxima evolução, depois que a narrativa principal estiver validada.
 
 ## 11. Visualização e narrativa
 
@@ -366,7 +362,7 @@ Para o MVP, a recomendação é priorizar um **painel de dimensões** e deixar o
 
 ## 12. Arquitetura técnica recomendada
 
-### Stack do MVP
+### Tecnologias utilizadas
 
 - **Python** para ingestão, limpeza e validações;
 - **Pandas ou Polars** para transformação;
@@ -374,12 +370,12 @@ Para o MVP, a recomendação é priorizar um **painel de dimensões** e deixar o
 - **Parquet** para dados intermediários e finais;
 - **GeoPandas** para validação geográfica;
 - **Plotly** para gráficos;
-- **Streamlit** para publicação rápida do dashboard;
+- **Streamlit** para publicação do painel;
 - **Git/GitHub** para versionamento e apresentação do projeto.
 
 ### Princípio técnico
 
-O dashboard não deve depender diretamente de arquivos brutos. O fluxo deve produzir uma tabela final versionada e validada antes da aplicação ser executada.
+O painel não depende diretamente de arquivos brutos. O fluxo produz uma tabela final versionada e validada antes da aplicação ser executada.
 
 ### Estrutura de repositório sugerida
 
@@ -406,7 +402,6 @@ brasil-em-camadas/
 │   └── common/
 ├── dashboard/
 │   ├── app.py
-│   ├── pages/
 │   └── assets/
 └── tests/
 ```
@@ -430,7 +425,7 @@ brasil-em-camadas/
    ↓
 8. Calcular indicadores e benchmarks
    ↓
-9. Gerar a camada mart para o dashboard
+9. Gerar a camada mart para o painel
    ↓
 10. Atualizar a aplicação e verificar visualmente
 ```
@@ -486,7 +481,7 @@ brasil-em-camadas/
 - Um índice composto depende de escolhas normativas de pesos e normalização.
 - A comparação entre municípios deve considerar porte, região e contexto.
 
-## 16. Escopo do MVP
+## 16. Escopo atual
 
 ### Incluído
 
@@ -494,13 +489,13 @@ brasil-em-camadas/
 - Censo 2022 como base principal;
 - malha municipal compatível;
 - SNIS para água, esgoto e pelo menos um indicador de resíduos;
-- IDEB 2023 para etapas disponíveis;
-- quatro páginas de dashboard;
+- IDEB 2025 para etapas disponíveis;
+- uma página analítica única, com rankings e cruzamentos;
 - documentação de fontes e indicadores;
 - validações automatizadas essenciais;
 - publicação do código e instruções de execução.
 
-### Fora do MVP
+### Próximas extensões
 
 | Item | Motivo |
 |---|---|
@@ -532,12 +527,12 @@ brasil-em-camadas/
 ### Fase 3 — Integração e métricas
 
 - construir `dim_municipio`;
-- integrar Censo, SNIS e Inep;
+- integrar Censo, SNIS, Inep, CNES e Sinesp;
 - calcular benchmarks;
 - validar joins e cobertura;
 - gerar `fct_indicadores_municipio`.
 
-### Fase 4 — Dashboard
+### Fase 4 — Painel analítico
 
 - implementar filtros globais;
 - construir mapa e perfil municipal;
@@ -549,7 +544,7 @@ brasil-em-camadas/
 
 - escrever README orientado a recrutadores;
 - adicionar screenshots e GIF curto;
-- publicar dashboard;
+- publicar o painel;
 - publicar código e documentação;
 - registrar limitações e próximos passos.
 
@@ -560,15 +555,15 @@ brasil-em-camadas/
 - [ ] A integração usa código IBGE, não nome do município.
 - [ ] Os joins não produzem duplicidade na tabela final.
 - [ ] A cobertura e os valores ausentes são exibidos.
-- [ ] O dashboard possui mapa, perfil, comparação e qualidade dos dados.
+- [ ] O painel possui mapa, rankings, cruzamentos e qualidade dos dados.
 - [ ] A aplicação executa a partir de instruções documentadas.
 - [ ] O pipeline pode ser reproduzido sem editar manualmente arquivos intermediários.
 - [ ] O README explica o problema, as escolhas e as limitações.
 - [ ] A interface foi revisada com dados reais e exemplos de municípios.
 
-## 19. Próxima tarefa recomendada
+## 19. Próximas extensões
 
-Antes de construir o dashboard, criar o **dicionário técnico dos campos do Censo 2022** e selecionar um conjunto pequeno de variáveis para o MVP. A primeira entrega de dados deve conter somente:
+Ampliar os adaptadores e dicionários técnicos das fontes e selecionar novas variáveis para o painel. A próxima entrega deve conter:
 
 1. código e nome do município;
 2. UF e região;
@@ -578,8 +573,10 @@ Antes de construir o dashboard, criar o **dicionário técnico dos campos do Cen
 6. um indicador de água;
 7. um indicador de esgoto;
 8. IDEB por etapa, quando disponível.
+9. estabelecimentos de saúde por município;
+10. registros e taxa descritiva de segurança por indicador.
 
-Isso permite validar a integração completa com baixo risco antes de adicionar dezenas de colunas.
+Isso permite validar a integração completa com baixo risco antes de adicionar dezenas de colunas ou um índice composto.
 
 ## 20. Fontes consultadas
 
@@ -589,8 +586,12 @@ Isso permite validar a integração completa com baixo risco antes de adicionar 
 - [Ministério das Cidades — SNIS](https://www.gov.br/cidades/pt-br/acesso-a-informacao/acoes-e-programas/saneamento/snis)
 - [Inep — Resultados do IDEB](https://www.gov.br/inep/pt-br/areas-de-atuacao/pesquisas-estatisticas-e-indicadores/ideb/resultados)
 - [Inep — Microdados do Censo Escolar](https://www.gov.br/inep/pt-br/acesso-a-informacao/dados-abertos/microdados/censo-escolar)
-- [Ministério da Saúde — dados do SUS](https://www.gov.br/saude/pt-br/acesso-a-informacao/sic/dados-em-transparencia-ativa/saes)
+- [Ministério da Saúde — CNES](https://dadosabertos.saude.gov.br/dataset/cnes-cadastro-nacional-de-estabelecimentos-de-saude)
+- [Ministério da Saúde — SIM](https://dadosabertos.saude.gov.br/dataset/sim)
+- [DATASUS — TABNET](https://datasus.saude.gov.br/informacoes-de-saude-tabnet/)
+- [MJSP — Dados Nacionais de Segurança Pública](https://dados.mj.gov.br/dataset/sistema-nacional-de-estatisticas-de-seguranca-publica)
+- [MJSP — VDE](https://www.gov.br/mj/pt-br/assuntos/sua-seguranca/seguranca-publica/diretoria-de-gestao-e-integracao-de-informacoes-1/produtos/vde/)
 
 ---
 
-**Próxima decisão:** confirmar se o dashboard será construído com Streamlit/Plotly ou Power BI. A documentação acima mantém o pipeline independente da ferramenta de visualização.
+**Decisão registrada:** o painel é construído com Streamlit/Plotly. O pipeline permanece independente da ferramenta de visualização.

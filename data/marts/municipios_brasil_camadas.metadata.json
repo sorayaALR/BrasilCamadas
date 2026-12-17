@@ -1,0 +1,22 @@
+{
+  "executado_em_utc": "2026-12-17T14:12:17.228850+00:00",
+  "base_mart": "E:\\PROJETOS\\brasilcamadas\\data\\marts\\municipios_censo_snis.csv",
+  "output": "E:\\PROJETOS\\brasilcamadas\\data\\marts\\municipios_brasil_camadas.csv",
+  "municipios": 5570,
+  "cobertura_por_dimensao": {
+    "ideb": 5567,
+    "cnes": 5570,
+    "sinesp": 5569,
+    "sim": 5570
+  },
+  "dimensoes_ausentes": [],
+  "indicadores_derivados": [
+    "taxa_homicidio_doloso_100k",
+    "taxa_mortalidade_100k",
+    "taxa_mortalidade_agressoes_100k",
+    "taxa_mortalidade_transito_100k",
+    "estabelecimentos_saude_10k",
+    "ideb_medio_etapas",
+    "diferenca_agua_esgoto_pp"
+  ]
+}

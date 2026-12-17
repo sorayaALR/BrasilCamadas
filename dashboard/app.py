@@ -1,7 +1,8 @@
-"""Dashboard exploratório do projeto Brasil em Camadas."""
+"""Painel integrado do projeto Brasil em Camadas."""
 
 from __future__ import annotations
 
+from html import escape
 from pathlib import Path
 
 import pandas as pd
@@ -10,64 +11,239 @@ import streamlit as st
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-MART_PATH = PROJECT_ROOT / "data" / "marts" / "municipios_censo_snis.csv"
+MART_PATH = PROJECT_ROOT / "data" / "marts" / "municipios_brasil_camadas.csv"
 
 INDICATOR_META = {
     "pct_atendimento_total_agua": {
         "label": "Atendimento total de água",
         "short": "Água",
         "better": "higher",
-        "description": "Percentual de atendimento total de água informado ao SNIS.",
     },
     "pct_atendimento_urbano_agua": {
         "label": "Atendimento urbano de água",
         "short": "Água urbana",
         "better": "higher",
-        "description": "Indicador urbano de água; pode não estar disponível nesta edição.",
     },
     "pct_atendimento_total_esgoto_ref_agua": {
         "label": "Atendimento total de esgoto",
         "short": "Esgoto",
         "better": "higher",
-        "description": "Atendimento total de esgoto referido aos municípios atendidos com água.",
     },
     "pct_atendimento_urbano_esgoto_ref_agua": {
         "label": "Atendimento urbano de esgoto",
         "short": "Esgoto urbano",
         "better": "higher",
-        "description": "Indicador urbano de esgoto referido à água; pode não estar disponível nesta edição.",
     },
     "pct_atendimento_urbano_esgoto_ref_esgoto": {
         "label": "Atendimento urbano de esgoto (base esgoto)",
         "short": "Esgoto/base esgoto",
         "better": "higher",
-        "description": "Indicador urbano referido aos municípios atendidos com esgoto.",
     },
     "pct_coleta_esgoto": {
         "label": "Coleta de esgoto",
         "short": "Coleta",
         "better": "higher",
-        "description": "Índice de coleta de esgoto informado ao SNIS.",
     },
     "pct_tratamento_esgoto": {
         "label": "Tratamento de esgoto",
         "short": "Tratamento",
         "better": "higher",
-        "description": "Índice de tratamento de esgoto informado ao SNIS.",
     },
     "pct_esgoto_tratado_ref_agua_consumida": {
         "label": "Esgoto tratado / água consumida",
         "short": "Tratado",
         "better": "higher",
-        "description": "Esgoto tratado referido ao volume de água consumida.",
     },
     "pct_perdas_distribuicao": {
         "label": "Perdas na distribuição",
         "short": "Perdas",
         "better": "lower",
-        "description": "Índice de perdas na distribuição; neste indicador, menor é melhor.",
+    },
+    "ideb_anos_iniciais": {
+        "label": "IDEB — anos iniciais",
+        "short": "IDEB iniciais",
+        "better": "higher",
+    },
+    "ideb_anos_finais": {
+        "label": "IDEB — anos finais",
+        "short": "IDEB finais",
+        "better": "higher",
+    },
+    "qtd_estabelecimentos_saude": {
+        "label": "Estabelecimentos de saúde",
+        "short": "Estab. saúde",
+        "better": "higher",
+    },
+    "qtd_unidades_basicas": {
+        "label": "Unidades básicas / centros de saúde",
+        "short": "UBS / centros",
+        "better": "higher",
+    },
+    "qtd_homicidio_doloso": {
+        "label": "Homicídio doloso — registros",
+        "short": "Homicídio",
+        "better": "lower",
+    },
+    "taxa_homicidio_doloso_100k": {
+        "label": "Homicídio doloso — por 100 mil",
+        "short": "Taxa homicídio",
+        "better": "lower",
+    },
+    "qtd_obitos_total": {
+        "label": "Óbitos não fetais — SIM 2023",
+        "short": "Óbitos totais",
+        "better": "lower",
+    },
+    "taxa_mortalidade_100k": {
+        "label": "Mortalidade geral — por 100 mil",
+        "short": "Mortalidade geral",
+        "better": "lower",
+    },
+    "qtd_obitos_agressoes": {
+        "label": "Mortes por agressão — registros",
+        "short": "Agressões",
+        "better": "lower",
+    },
+    "taxa_mortalidade_agressoes_100k": {
+        "label": "Mortes por agressão — por 100 mil",
+        "short": "Taxa de agressões",
+        "better": "lower",
+    },
+    "taxa_mortalidade_transito_100k": {
+        "label": "Mortes no trânsito — por 100 mil",
+        "short": "Taxa trânsito",
+        "better": "lower",
+    },
+    "estabelecimentos_saude_10k": {
+        "label": "Estabelecimentos de saúde por 10 mil hab.",
+        "short": "Oferta de saúde",
+        "better": "higher",
+    },
+    "ideb_medio_etapas": {
+        "label": "IDEB médio — etapas disponíveis",
+        "short": "IDEB médio",
+        "better": "higher",
+    },
+    "saneamento_medio": {
+        "label": "Saneamento médio — água e esgoto",
+        "short": "Saneamento médio",
+        "better": "higher",
     },
 }
+
+REGION_ORDER = ["Norte", "Nordeste", "Centro-Oeste", "Sudeste", "Sul"]
+
+DIMENSION_CONFIG = {
+    "saneamento": {
+        "title": "💧 Saneamento",
+        "metrics": [
+            ("Água total", "pct_atendimento_total_agua", "median"),
+            ("Água urbana", "pct_atendimento_urbano_agua", "median"),
+            ("Esgoto total", "pct_atendimento_total_esgoto_ref_agua", "median"),
+            ("Esgoto urbano", "pct_atendimento_urbano_esgoto_ref_agua", "median"),
+            ("Esgoto urbano / base esgoto", "pct_atendimento_urbano_esgoto_ref_esgoto", "median"),
+            ("Coleta de esgoto", "pct_coleta_esgoto", "median"),
+            ("Tratamento de esgoto", "pct_tratamento_esgoto", "median"),
+            ("Esgoto tratado / água", "pct_esgoto_tratado_ref_agua_consumida", "median"),
+            ("Perdas na distribuição", "pct_perdas_distribuicao", "median"),
+        ],
+        "rankings": [
+            ("pct_atendimento_total_agua", "Água total", "#2563eb"),
+            ("pct_atendimento_total_esgoto_ref_agua", "Esgoto total", "#06b6d4"),
+        ],
+    },
+    "educacao": {
+        "title": "🎓 Educação",
+        "metrics": [
+            ("IDEB — anos iniciais", "ideb_anos_iniciais", "median"),
+            ("IDEB — anos finais", "ideb_anos_finais", "median"),
+            ("IDEB médio", "ideb_medio_etapas", "median"),
+            ("Etapas com nota", "qtd_etapas_ideb", "sum"),
+        ],
+        "rankings": [
+            ("ideb_anos_iniciais", "IDEB — anos iniciais", "#f97316"),
+            ("ideb_anos_finais", "IDEB — anos finais", "#fb923c"),
+        ],
+    },
+    "saude": {
+        "title": "🏥 Saúde",
+        "metrics": [
+            ("Estabelecimentos", "qtd_estabelecimentos_saude", "sum"),
+            ("Unidades básicas", "qtd_unidades_basicas", "sum"),
+            ("Estabelecimentos / 10 mil", "estabelecimentos_saude_10k", "median"),
+            ("Mortalidade geral / 100 mil", "taxa_mortalidade_100k", "median"),
+            ("Óbitos não fetais", "qtd_obitos_total", "sum"),
+        ],
+        "rankings": [
+            ("estabelecimentos_saude_10k", "Estabelecimentos / 10 mil", "#06b6d4"),
+            ("taxa_mortalidade_100k", "Mortalidade geral / 100 mil", "#0891b2"),
+        ],
+    },
+    "seguranca": {
+        "title": "🛡️ Segurança",
+        "metrics": [
+            ("Homicídio doloso", "qtd_homicidio_doloso", "sum"),
+            ("Homicídio doloso / 100 mil", "taxa_homicidio_doloso_100k", "median"),
+            ("Roubo de veículos", "qtd_roubo_veiculos", "sum"),
+            ("Furto de veículos", "qtd_furto_veiculos", "sum"),
+            ("Estupro", "qtd_estupro", "sum"),
+            ("Óbitos por agressão", "qtd_obitos_agressoes", "sum"),
+            ("Agressões / 100 mil", "taxa_mortalidade_agressoes_100k", "median"),
+            ("Óbitos no trânsito", "qtd_obitos_transito", "sum"),
+            ("Trânsito / 100 mil", "taxa_mortalidade_transito_100k", "median"),
+        ],
+        "rankings": [
+            ("taxa_homicidio_doloso_100k", "Homicídio doloso / 100 mil", "#dc2626"),
+            ("taxa_mortalidade_agressoes_100k", "Agressões / 100 mil", "#ef4444"),
+        ],
+    },
+}
+
+FIELD_HELP = {
+    "pct_atendimento_total_agua": "Percentual de atendimento total de água. Fonte: SNIS 2022.",
+    "pct_atendimento_urbano_agua": "Percentual de atendimento urbano de água. Fonte: SNIS 2022.",
+    "pct_atendimento_total_esgoto_ref_agua": "Percentual de atendimento total de esgoto referido à água. Fonte: SNIS 2022.",
+    "pct_atendimento_urbano_esgoto_ref_agua": "Percentual de atendimento urbano de esgoto referido à água. Fonte: SNIS 2022.",
+    "pct_atendimento_urbano_esgoto_ref_esgoto": "Percentual de atendimento urbano de esgoto referido ao esgoto. Fonte: SNIS 2022.",
+    "pct_coleta_esgoto": "Percentual de coleta de esgoto. Fonte: SNIS 2022.",
+    "pct_tratamento_esgoto": "Percentual de tratamento de esgoto. Fonte: SNIS 2022.",
+    "pct_esgoto_tratado_ref_agua_consumida": "Percentual de esgoto tratado referido à água consumida. Fonte: SNIS 2022.",
+    "pct_perdas_distribuicao": "Percentual de perdas na distribuição de água. Fonte: SNIS 2022.",
+    "ideb_anos_iniciais": "Nota do IDEB para os anos iniciais, na escala de 0 a 10. Não é percentual. Fonte: IDEB 2025.",
+    "ideb_anos_finais": "Nota do IDEB para os anos finais, na escala de 0 a 10. Não é percentual. Fonte: IDEB 2025.",
+    "ideb_medio_etapas": "Média das notas do IDEB disponíveis. Escala de 0 a 10; não é percentual. Fonte: IDEB 2025.",
+    "qtd_etapas_ideb": "Quantidade de etapas do IDEB com nota disponível. Fonte: IDEB 2025.",
+    "qtd_estabelecimentos_saude": "Quantidade de estabelecimentos cadastrados. Fonte: CNES, 08/2026.",
+    "qtd_unidades_basicas": "Quantidade de unidades básicas e centros de saúde identificados no CNES. Fonte: CNES, 08/2026.",
+    "estabelecimentos_saude_10k": "Estabelecimentos de saúde por 10 mil habitantes. Fonte: CNES, 08/2026.",
+    "taxa_mortalidade_100k": "Óbitos não fetais por 100 mil habitantes. Fonte: SIM 2023.",
+    "qtd_obitos_total": "Quantidade de óbitos não fetais. Fonte: SIM 2023.",
+    "qtd_homicidio_doloso": "Registros de homicídio doloso. Fonte: Sinesp/DNSP.",
+    "taxa_homicidio_doloso_100k": "Registros de homicídio doloso por 100 mil habitantes. Fonte: Sinesp/DNSP.",
+    "qtd_roubo_veiculos": "Registros de roubo de veículos. Fonte: Sinesp/DNSP.",
+    "qtd_furto_veiculos": "Registros de furto de veículos. Fonte: Sinesp/DNSP.",
+    "qtd_estupro": "Registros de estupro. Fonte: Sinesp/DNSP.",
+    "qtd_obitos_agressoes": "Quantidade de óbitos por agressão. Fonte: SIM 2023.",
+    "taxa_mortalidade_agressoes_100k": "Óbitos por agressão por 100 mil habitantes. Fonte: SIM 2023.",
+    "qtd_obitos_transito": "Quantidade de óbitos em acidentes de transporte terrestre. Fonte: SIM 2023.",
+    "taxa_mortalidade_transito_100k": "Óbitos em acidentes de transporte terrestre por 100 mil habitantes. Fonte: SIM 2023.",
+    "saneamento_medio": "Média entre os percentuais disponíveis de água e esgoto. Fonte: SNIS 2022.",
+}
+
+
+def indicator_kind(field: str) -> str:
+    if field.startswith("pct_"):
+        return "pct"
+    if field.startswith("ideb_"):
+        return "score"
+    if field.startswith("taxa_"):
+        return "rate"
+    if field == "saneamento_medio":
+        return "pct"
+    if field in {"ideb_medio_etapas"}:
+        return "score"
+    return "count"
+
 
 UF_CENTROIDS = pd.DataFrame(
     [
@@ -104,8 +280,8 @@ UF_CENTROIDS = pd.DataFrame(
 
 
 @st.cache_data(show_spinner=False)
-def load_mart(path: str) -> pd.DataFrame:
-    """Carrega o mart e tipa explicitamente os campos usados pelo dashboard."""
+def load_mart(path: str, file_version: int = 0) -> pd.DataFrame:
+    """Carrega a base consolidada e tipa os campos usados pelo painel."""
 
     frame = pd.read_csv(path)
     numeric_fields = [
@@ -116,6 +292,7 @@ def load_mart(path: str) -> pd.DataFrame:
         "pct_domicilios_imputados",
         "qtd_registros_snis",
         "qtd_prestadores_snis",
+        "qtd_etapas_ideb",
         "pct_cobertura_indicadores_snis",
         *INDICATOR_META,
     ]
@@ -163,6 +340,14 @@ def apply_filters(
     return view.copy()
 
 
+def reset_filter_state(key_prefix: str) -> None:
+    """Reseta os filtros de uma aba sem interferir nas demais."""
+
+    st.session_state[f"{key_prefix}_ufs"] = []
+    st.session_state[f"{key_prefix}_only_snis"] = False
+    st.session_state[f"{key_prefix}_top_n"] = 10
+
+
 def available_indicators(frame: pd.DataFrame) -> list[str]:
     return [
         field
@@ -185,28 +370,29 @@ def format_pct(value: float | int | None) -> str:
     return f"{value:.1f}%".replace(".", ",")
 
 
-def build_uf_map(frame: pd.DataFrame, indicator: str) -> pd.DataFrame:
-    """Agrega o indicador por UF usando mediana municipal, sem média artificial."""
+def format_indicator(field: str, value: float | int | None) -> str:
+    kind = indicator_kind(field)
+    if value is None or pd.isna(value):
+        return "sem dado"
+    if kind == "pct":
+        return format_pct(value)
+    if kind == "score":
+        return f"{value:.1f}".replace(".", ",")
+    if kind == "rate":
+        return f"{value:.1f}".replace(".", ",") + " / 100 mil"
+    if kind == "gap":
+        return f"{value:.1f}".replace(".", ",") + " p.p."
+    return format_number(value)
 
-    grouped = (
-        frame.dropna(subset=[indicator])
-        .groupby(["sigla_uf", "regiao"], as_index=False)
-        .agg(
-            indicador=(indicator, "median"),
-            municipios=("cod_municipio_ibge", "nunique"),
-            populacao=("populacao_total", "sum"),
-        )
-    )
-    return grouped.merge(UF_CENTROIDS, on="sigla_uf", how="left")
 
-
-def build_ranking(frame: pd.DataFrame, indicator: str, top_n: int) -> tuple[pd.DataFrame, pd.DataFrame]:
-    ranking = frame.dropna(subset=[indicator]).copy()
-    ranking["municipio_uf"] = ranking["nome_municipio"] + " — " + ranking["sigla_uf"]
-    ascending = INDICATOR_META[indicator]["better"] == "lower"
-    best = ranking.sort_values(indicator, ascending=ascending).head(top_n)
-    worst = ranking.sort_values(indicator, ascending=not ascending).head(top_n)
-    return best, worst
+def axis_title(field: str) -> str:
+    return {
+        "pct": "%",
+        "score": "Nota (0–10)",
+        "rate": "Registros por 100 mil hab.",
+        "gap": "Pontos percentuais",
+        "count": "Registros / estabelecimentos",
+    }[indicator_kind(field)]
 
 
 def inject_style() -> None:
@@ -231,18 +417,24 @@ def inject_style() -> None:
         .kpi-card { min-height: 126px; padding: 1.15rem 1.25rem 1rem; border: 1px solid #e2e8f0; border-top: 5px solid var(--accent); border-radius: 18px; background: #fff; box-shadow: 0 10px 24px rgba(15, 23, 42, .06); }
         .kpi-icon { font-size: 1.45rem; }
         .kpi-label { margin-top: .35rem; color: #64748b; font-size: .82rem; font-weight: 700; }
+        .help-icon { display: inline-flex; align-items: center; justify-content: center; width: 1rem; height: 1rem; margin-left: .2rem; border: 1px solid #93c5fd; border-radius: 50%; color: #2563eb; background: #eff6ff; font-size: .68rem; font-weight: 800; cursor: help; vertical-align: .05rem; }
         .kpi-value { margin-top: .18rem; color: #0f172a; font-size: 1.65rem; font-weight: 800; letter-spacing: -.03em; }
         .kpi-note { margin-top: .25rem; color: #94a3b8; font-size: .75rem; }
         .section-intro { padding: .95rem 1.1rem; border-left: 4px solid #f97316; border-radius: 0 12px 12px 0; background: #fff7ed; color: #7c2d12; margin: .4rem 0 1rem; }
         .section-intro strong { color: #9a3412; }
+        .dimension-title { padding: .7rem .85rem; border-radius: 13px; color: #0f172a; font-weight: 800; margin: .15rem 0 .65rem; }
+        .dimension-title.sanitation { background: #eff6ff; border-left: 5px solid #2563eb; }
+        .dimension-title.education { background: #fff7ed; border-left: 5px solid #f97316; }
+        .dimension-title.health { background: #ecfeff; border-left: 5px solid #06b6d4; }
+        .dimension-title.security { background: #fef2f2; border-left: 5px solid #ef4444; }
         .pill { display: inline-block; padding: .32rem .65rem; border-radius: 999px; background: #dbeafe; color: #1d4ed8; font-size: .78rem; font-weight: 800; }
         div[data-testid="stMetric"] { padding: .8rem 1rem; border: 1px solid #e2e8f0; border-radius: 14px; background: #fff; box-shadow: 0 6px 16px rgba(15, 23, 42, .04); }
         div[data-testid="stMetricLabel"] p { color: #64748b; }
         div[data-testid="stMetricValue"] { color: #1d4ed8; }
-        .stTabs [data-baseweb="tab-list"] { gap: .5rem; border-bottom: 1px solid #dbe4f0; }
-        .stTabs [data-baseweb="tab"] { height: 3rem; padding: 0 1rem; color: #64748b; font-weight: 700; }
-        .stTabs [aria-selected="true"] { color: #1d4ed8; border-bottom-color: #f97316; }
-        div[data-testid="stDataFrame"] { border-radius: 14px; overflow: hidden; }
+        .clean-table { width: 100%; border-collapse: collapse; border: 1px solid #e2e8f0; border-radius: 14px; overflow: hidden; background: #fff; }
+        .clean-table th { padding: .72rem .8rem; background: #eff6ff; color: #1e3a8a; text-align: left; font-size: .78rem; font-weight: 800; }
+        .clean-table td { padding: .68rem .8rem; border-top: 1px solid #e2e8f0; color: #334155; font-size: .82rem; }
+        .clean-table tr:nth-child(even) td { background: #f8fafc; }
         .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1.2rem; }
         @media (max-width: 650px) {
             .block-container { padding: 1.25rem .9rem 2.5rem; }
@@ -253,7 +445,6 @@ def inject_style() -> None:
             .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
             .kpi-card { min-height: 108px; padding: .85rem; }
             .kpi-value { font-size: 1.2rem; }
-            .stTabs [data-baseweb="tab"] { padding: 0 .45rem; font-size: .76rem; }
         }
         </style>
         """,
@@ -261,42 +452,212 @@ def inject_style() -> None:
     )
 
 
-def render_kpi_grid(cards: list[tuple[str, str, str, str, str]]) -> None:
+def render_kpi_grid(cards: list[tuple[str, str, str, str, str, str]]) -> None:
     cards_html = "".join(
-        f'<div class="kpi-card" style="--accent: {accent}"><div class="kpi-icon">{icon}</div><div class="kpi-label">{label}</div><div class="kpi-value">{value}</div><div class="kpi-note">{note}</div></div>'
-        for icon, label, value, note, accent in cards
+        f'<div class="kpi-card" style="--accent: {accent}"><div class="kpi-icon">{icon}</div><div class="kpi-label">{label} <span class="help-icon" title="{escape(help_text)}">?</span></div><div class="kpi-value">{value}</div><div class="kpi-note">{note}</div></div>'
+        for icon, label, value, note, accent, help_text in cards
     )
     st.markdown(f'<div class="kpi-grid">{cards_html}</div>', unsafe_allow_html=True)
 
 
-def render_quality(frame: pd.DataFrame) -> None:
+def aggregate_metric(frame: pd.DataFrame, field: str, aggregation: str) -> float | None:
+    if field not in frame:
+        return None
+    series = pd.to_numeric(frame[field], errors="coerce").dropna()
+    if series.empty:
+        return None
+    if aggregation == "sum":
+        return float(series.sum())
+    return float(series.median())
+
+
+def metric_help(field: str, aggregation: str = "median") -> str:
+    description = FIELD_HELP.get(field, "Indicador disponível na base consolidada.")
+    summary = "Soma dos valores no recorte." if aggregation == "sum" else "Valor exibido: mediana dos municípios no recorte."
+    return f"{description} {summary}"
+
+
+def render_summary_cards(frame: pd.DataFrame) -> None:
+    render_kpi_grid([
+        ("💧", "Saneamento", format_indicator("saneamento_medio", frame.get("saneamento_medio", pd.Series(dtype=float)).median()), "SNIS 2022", "#2563eb", metric_help("saneamento_medio")),
+        ("🎓", "Educação", format_indicator("ideb_medio_etapas", frame.get("ideb_medio_etapas", pd.Series(dtype=float)).median()), "IDEB 2025", "#f97316", metric_help("ideb_medio_etapas")),
+        ("🏥", "Saúde", format_indicator("estabelecimentos_saude_10k", frame.get("estabelecimentos_saude_10k", pd.Series(dtype=float)).median()), "CNES 08/2026", "#06b6d4", metric_help("estabelecimentos_saude_10k")),
+        ("🛡️", "Segurança", format_indicator("taxa_mortalidade_agressoes_100k", frame.get("taxa_mortalidade_agressoes_100k", pd.Series(dtype=float)).median()), "SIM 2023", "#ef4444", metric_help("taxa_mortalidade_agressoes_100k")),
+    ])
+
+
+def render_dimension_metrics(frame: pd.DataFrame, dimension: str) -> None:
+    config = DIMENSION_CONFIG[dimension]
+    metrics = config["metrics"]
+    for start in range(0, len(metrics), 3):
+        row = metrics[start:start + 3]
+        metric_columns = st.columns(len(row))
+        for column, (label, field, aggregation) in zip(metric_columns, row):
+            with column:
+                value = aggregate_metric(frame, field, aggregation)
+                st.metric(label, format_indicator(field, value), help=metric_help(field, aggregation))
+
+
+def render_dimension_analysis(frame: pd.DataFrame, dimension: str, top_n: int) -> None:
+    config = DIMENSION_CONFIG[dimension]
+    st.markdown(f"### {config['title']}")
+    render_dimension_metrics(frame, dimension)
+    st.markdown("### Rankings")
+    ranking_columns = st.columns(2)
+    for column, (field, title, color) in zip(ranking_columns, config["rankings"]):
+        with column:
+            render_theme_ranking(
+                frame,
+                field=field,
+                title=title,
+                subtitle="",
+                color=color,
+                top_n=top_n,
+                higher_is_better=True,
+            )
+
+
+def render_filter_controls(frame: pd.DataFrame, key_prefix: str) -> tuple[list[str], bool, int]:
+    st.markdown("#### Filtros")
+    uf_options = sorted(frame["sigla_uf"].dropna().unique())
+    filter_col, snis_col, top_col, clear_col = st.columns([1.6, 1.4, 1.1, .75])
+    with filter_col:
+        selected_ufs = st.multiselect("UF", uf_options, key=f"{key_prefix}_ufs")
+    with snis_col:
+        only_snis = st.checkbox("Com saneamento informado", key=f"{key_prefix}_only_snis")
+    with top_col:
+        top_n = st.slider("Top municípios", min_value=5, max_value=20, value=10, step=5, key=f"{key_prefix}_top_n")
+    with clear_col:
+        st.markdown("&nbsp;", unsafe_allow_html=True)
+        st.button("Limpar", key=f"{key_prefix}_clear", on_click=reset_filter_state, args=(key_prefix,))
+    return selected_ufs, only_snis, top_n
+
+
+def render_clean_table(frame: pd.DataFrame, formats: dict[str, str]) -> None:
+    """Renderiza tabela estática sem controles automáticos em inglês."""
+
+    table_html = (
+        frame.style.format(formats, na_rep="—")
+        .hide(axis="index")
+        .set_table_attributes('class="clean-table"')
+        .to_html()
+    )
+    st.markdown(table_html, unsafe_allow_html=True)
+
+
+def render_dimension_snapshot(frame: pd.DataFrame) -> None:
+    """Mostra os quatro blocos sem misturar os indicadores entre si."""
+
+    st.markdown("### Resumo das dimensões")
+    summary_columns = st.columns(4)
+    for column, dimension in zip(summary_columns, DIMENSION_CONFIG):
+        config = DIMENSION_CONFIG[dimension]
+        with column:
+            st.markdown(f'<div class="dimension-title">{config["title"]}</div>', unsafe_allow_html=True)
+            for label, field, aggregation in config["metrics"][:3]:
+                value = aggregate_metric(frame, field, aggregation)
+                st.metric(label, format_indicator(field, value), help=metric_help(field, aggregation))
+
+
+def _municipality_label(frame: pd.DataFrame) -> pd.DataFrame:
+    result = frame.copy()
+    result["municipio_uf"] = result["nome_municipio"].fillna("Município") + " — " + result["sigla_uf"].fillna("")
+    return result
+
+
+def render_theme_ranking(
+    frame: pd.DataFrame,
+    *,
+    field: str,
+    title: str,
+    subtitle: str,
+    color: str,
+    top_n: int,
+    higher_is_better: bool,
+) -> None:
+    """Exibe um ranking municipal comparável, reduzindo ruído de cidades pequenas."""
+
     st.markdown(
-        '<div class="section-intro"><strong>Como ler:</strong> qualidade aqui significa saber onde existe dado, onde há conflito entre prestadores e onde o valor precisa de revisão.</div>',
+        f'#### {escape(title)} <span class="help-icon" title="{escape(metric_help(field))}">?</span>',
         unsafe_allow_html=True,
     )
+    if subtitle:
+        st.caption(subtitle)
+    if field not in frame:
+        st.info("Sem dados")
+        return
+    ranking = frame.dropna(subset=[field]).copy()
+    ranking = ranking[ranking["populacao_total"].ge(20_000)]
+    if ranking.empty:
+        st.info("Sem dados")
+        return
+    ranking = _municipality_label(ranking)
+    ranking = ranking.sort_values(field, ascending=not higher_is_better).head(top_n)
+    fig = px.bar(
+        ranking.sort_values(field),
+        x=field,
+        y="municipio_uf",
+        orientation="h",
+        text=field,
+        labels={field: axis_title(field), "municipio_uf": ""},
+        color_discrete_sequence=[color],
+    )
+    kind = indicator_kind(field)
+    suffix = "%" if kind == "pct" else (" / 100 mil" if kind == "rate" else "")
+    fig.update_traces(
+        texttemplate="%{text:.1f}" + suffix,
+        textposition="outside",
+        hovertemplate=f"%{{y}}<br>%{{x:.1f}}{suffix}<extra></extra>",
+    )
+    fig.update_layout(height=390, margin={"l": 0, "r": 28, "t": 8, "b": 0}, showlegend=False)
+    if kind == "pct":
+        fig.update_xaxes(range=[0, 100], ticksuffix="%")
+    else:
+        fig.update_xaxes(rangemode="tozero")
+    st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
+
+
+def render_quality(frame: pd.DataFrame) -> None:
     col1, col2, col3, col4 = st.columns(4)
-    col1.metric("Com registro SNIS", format_number(frame["qtd_registros_snis"].gt(0).sum()))
-    col2.metric("Valores ambíguos", format_number(frame["flag_valores_ambiguos"].sum()))
-    col3.metric("Múltiplos prestadores", format_number(frame["flag_multiplos_prestadores"].sum()))
-    col4.metric("Fora da faixa", format_number(frame["flag_valores_fora_faixa"].sum()))
+    col1.metric("Com registro SNIS", format_number(frame["qtd_registros_snis"].gt(0).sum()), help="Municípios com pelo menos um registro informado no SNIS 2022.")
+    col2.metric("Com IDEB", format_number(frame.get("qtd_etapas_ideb", pd.Series(0, index=frame.index)).fillna(0).gt(0).sum()), help="Municípios com pelo menos uma etapa do IDEB 2025.")
+    col3.metric("Com CNES", format_number(frame.get("qtd_estabelecimentos_saude", pd.Series(index=frame.index, dtype=float)).notna().sum()), help="Municípios com dados de estabelecimentos no CNES 08/2026.")
+    col4.metric("Com violência letal", format_number(frame.get("qtd_obitos_agressoes", pd.Series(index=frame.index, dtype=float)).notna().sum()), help="Municípios com dados de óbitos por agressão no SIM 2023.")
 
     availability = []
     for field, meta in INDICATOR_META.items():
         if field not in frame:
             continue
         valid = int(frame[field].notna().sum())
-        availability.append({"Indicador": meta["label"], "Com valor": valid, "Cobertura": valid / len(frame) * 100})
+        availability.append({"Indicador": meta["label"], "Com valor": valid, "Cobertura": valid / len(frame) * 100, "Unidade": axis_title(field)})
     availability_frame = pd.DataFrame(availability).sort_values("Cobertura", ascending=False)
-    st.markdown("#### Disponibilidade dos indicadores no recorte")
-    st.dataframe(
-        availability_frame.style.format({"Cobertura": "{:.1f}%"}),
-        hide_index=True,
-        use_container_width=True,
+    st.markdown("#### Indicadores no recorte")
+    render_clean_table(availability_frame, {"Cobertura": "{:.1f}%"})
+
+
+def render_sources() -> None:
+    st.markdown("### Fontes")
+    st.markdown(
+        "[SNIS](https://www.gov.br/cidades/pt-br/acesso-a-informacao/acoes-e-programas/saneamento/snis/produtos-do-snis/diagnosticos-snis) · [CNES](https://dadosabertos.saude.gov.br/dataset/cnes-cadastro-nacional-de-estabelecimentos-de-saude) · [SIM/Mortalidade](https://dadosabertos.saude.gov.br/dataset/sim) · [IDEB](https://www.gov.br/inep/pt-br/areas-de-atuacao/pesquisas-estatisticas-e-indicadores/ideb/resultados/2005-2025) · [Sinesp](https://www.gov.br/mj/pt-br/assuntos/sua-seguranca/seguranca-publica/estatistica)"
     )
-    st.caption(
-        "Ausência de registro e ausência de indicador são mantidas como dados ausentes. "
-        "Valores divergentes entre prestadores não são promediados."
-    )
+
+
+def render_overview(frame: pd.DataFrame) -> None:
+    render_summary_cards(frame)
+    render_dimension_snapshot(frame)
+    st.markdown("### Cobertura")
+    render_quality(frame)
+    render_sources()
+
+
+def render_region_dashboard(frame: pd.DataFrame, region: str, top_n: int) -> None:
+    st.markdown(f"## {region}")
+    region_tabs = st.tabs(["Resumo", "Saneamento", "Educação", "Saúde", "Segurança"])
+    with region_tabs[0]:
+        render_overview(frame)
+    for tab, dimension in zip(region_tabs[1:], DIMENSION_CONFIG):
+        with tab:
+            render_dimension_analysis(frame, dimension, top_n)
 
 
 def main() -> None:
@@ -304,199 +665,47 @@ def main() -> None:
         page_title="Brasil em Camadas",
         page_icon="🗺️",
         layout="wide",
-        initial_sidebar_state="expanded",
+        initial_sidebar_state="collapsed",
     )
     inject_style()
 
     if not MART_PATH.exists():
-        st.error(
-            "Mart não encontrado. Execute primeiro `scripts/ingest_censo_basico.py` "
-            "e `scripts/ingest_snis_agua_esgoto.py`."
-        )
+        st.error("A base consolidada ainda não está disponível para este painel.")
         st.stop()
 
-    frame = load_mart(str(MART_PATH))
-    indicator_fields = available_indicators(frame)
-    if not indicator_fields:
-        st.error("Nenhum indicador SNIS com valor foi encontrado no mart.")
-        st.stop()
-
-    with st.sidebar:
-        st.markdown("## Controles do painel")
-        st.caption("Escolha um recorte para explorar as diferenças entre os municípios.")
-        region_options = sorted(frame["regiao"].dropna().unique())
-        selected_regions = st.multiselect(
-            "Região",
-            region_options,
-            default=[],
-            help="Deixe vazio para visualizar todas as regiões.",
-        )
-        uf_options = sorted(frame["sigla_uf"].dropna().unique())
-        selected_ufs = st.multiselect(
-            "UF",
-            uf_options,
-            default=[],
-            help="Deixe vazio para visualizar todas as UFs.",
-        )
-        only_snis = st.checkbox("Somente municípios com registro SNIS", value=False)
-        st.divider()
-        st.markdown("### O que comparar")
-        indicator = st.selectbox(
-            "Indicador principal",
-            indicator_fields,
-            format_func=lambda value: INDICATOR_META[value]["label"],
-        )
-        top_n = st.slider("Municípios no ranking", min_value=5, max_value=20, value=10, step=5)
-        st.caption("Vazio nos filtros = Brasil inteiro")
+    frame = load_mart(str(MART_PATH), MART_PATH.stat().st_mtime_ns)
 
     st.markdown(
         """
         <div class="hero">
-            <div class="eyebrow">Painel de dados públicos · edição exploratória</div>
+            <div class="eyebrow">Portfolio de dados públicos</div>
             <h1>Brasil em Camadas</h1>
-            <p>Uma leitura visual de população, território e saneamento — com contexto suficiente para comparar sem esconder a qualidade do dado.</p>
-            <div class="hero-foot">Censo 2022 + SNIS 2022 · 5.570 municípios</div>
+            <div class="hero-foot">Censo 2022 · SNIS 2022 · IDEB 2025 · CNES 08/2026 · SIM 2023</div>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-    view = apply_filters(frame, selected_regions, selected_ufs, only_snis)
-    if view.empty:
-        st.warning("Nenhum município corresponde aos filtros selecionados.")
-        st.stop()
+    tabs = st.tabs(["Resumo geral", *REGION_ORDER])
 
-    indicator_label = INDICATOR_META[indicator]["label"]
-    indicator_values = view[indicator].dropna()
-    snis_count = view["qtd_registros_snis"].fillna(0).gt(0).sum()
-    coverage = view[indicator].notna().mean() * 100
-    render_kpi_grid([
-        ("🏘️", "Municípios no recorte", format_number(len(view)), "unidades territoriais", "#f97316"),
-        ("👥", "População", format_number(view["populacao_total"].sum()), "Censo Demográfico 2022", "#06b6d4"),
-        ("💧", "Com registro SNIS", f"{format_number(snis_count)}", f"{format_pct(snis_count / len(view) * 100)} do recorte", "#8b5cf6"),
-        ("📊", "Mediana do indicador", format_pct(indicator_values.median()), f"{format_pct(coverage)} dos municípios com valor", "#ec4899"),
-    ])
+    with tabs[0]:
+        selected_ufs, only_snis, _ = render_filter_controls(frame, "summary")
+        view = apply_filters(frame, [], selected_ufs, only_snis)
+        if view.empty:
+            st.warning("Nenhum município")
+        else:
+            render_overview(view)
 
-    st.markdown(
-        f'<div class="section-intro"><strong>{indicator_label}</strong> · {INDICATOR_META[indicator]["description"]} <span class="pill">{"maior é melhor" if INDICATOR_META[indicator]["better"] == "higher" else "menor é melhor"}</span></div>',
-        unsafe_allow_html=True,
-    )
-
-    overview_tab, ranking_tab, profile_tab, quality_tab = st.tabs(["🧭 Visão geral", "🏆 Ranking", "🔎 Perfil", "🧪 Qualidade"])
-
-    with overview_tab:
-        map_data = build_uf_map(view, indicator)
-        left, right = st.columns([1.55, 1])
-        with left:
-            st.markdown("### Onde o indicador muda mais?")
-            st.caption("O ponto representa a mediana dos municípios da UF; o tamanho representa a população filtrada.")
-            if map_data.empty:
-                st.info("Não há valores suficientes para desenhar o mapa deste indicador.")
+    for tab, region in zip(tabs[1:], REGION_ORDER):
+        with tab:
+            region_frame = frame[frame["regiao"].eq(region)]
+            selected_ufs, only_snis, top_n = render_filter_controls(region_frame, f"region_{region.lower().replace('-', '_')}" )
+            view = apply_filters(region_frame, [region], selected_ufs, only_snis)
+            if view.empty:
+                st.warning("Nenhum município")
             else:
-                map_fig = px.scatter_geo(
-                    map_data,
-                    lat="lat",
-                    lon="lon",
-                    color="indicador",
-                    size="populacao",
-                    hover_name="sigla_uf",
-                    hover_data={"indicador": ":.1f", "municipios": True, "populacao": ":,.0f", "lat": False, "lon": False},
-                    labels={"indicador": indicator_label, "municipios": "Municípios", "populacao": "População"},
-                    color_continuous_scale=["#06d6a0", "#3a86ff", "#8338ec", "#ff006e"],
-                    size_max=36,
-                )
-                map_fig.update_geos(
-                    scope="south america", projection_type="mercator", center={"lat": -14, "lon": -52},
-                    lataxis_range=[-34, 6], lonaxis_range=[-75, -32], showcountries=True,
-                    countrycolor="#94a3b8", showland=True, landcolor="#eef2ff", showocean=True, oceancolor="#dbeafe",
-                )
-                map_fig.update_layout(height=510, margin={"l": 0, "r": 0, "t": 0, "b": 0}, coloraxis_colorbar_title="%")
-                st.plotly_chart(map_fig, use_container_width=True, config={"displayModeBar": False})
+                render_region_dashboard(view, region, top_n)
 
-        with right:
-            st.markdown("### Comparação por região")
-            st.caption("Mediana municipal por região, mantendo cada município como uma observação.")
-            if not indicator_values.empty:
-                regional = view.dropna(subset=[indicator]).groupby("regiao", as_index=False)[indicator].median()
-                regional["regiao"] = regional["regiao"].fillna("Sem região")
-                regional["ordem"] = regional["regiao"].map({name: index for index, name in enumerate(["Norte", "Nordeste", "Centro-Oeste", "Sudeste", "Sul"])})
-                regional = regional.sort_values("ordem")
-                region_fig = px.bar(
-                    regional, x=indicator, y="regiao", orientation="h", text=indicator, color="regiao",
-                    labels={indicator: "% mediana", "regiao": "Região"}, color_discrete_map={
-                        "Norte": "#06b6d4", "Nordeste": "#f97316", "Centro-Oeste": "#84cc16", "Sudeste": "#6366f1", "Sul": "#ec4899"
-                    },
-                )
-                region_fig.update_traces(texttemplate="%{text:.1f}%", textposition="outside")
-                region_fig.update_layout(height=425, margin={"l": 0, "r": 20, "t": 10, "b": 0}, showlegend=False)
-                region_fig.update_xaxes(range=[0, 100], ticksuffix="%")
-                st.plotly_chart(region_fig, use_container_width=True, config={"displayModeBar": False})
-
-    with ranking_tab:
-        st.markdown("### Municípios que se destacam no recorte")
-        positive_direction = "maior valor" if INDICATOR_META[indicator]["better"] == "higher" else "menor valor"
-        st.caption(f"{indicator_label} · {positive_direction} aparece como destaque positivo.")
-        best, worst = build_ranking(view, indicator, top_n)
-        rank_left, rank_right = st.columns(2)
-        for container, ranking, title, color in [
-            (rank_left, best, "Destaques positivos", "#06b6a4"),
-            (rank_right, worst, "Pontos de atenção", "#f97316"),
-        ]:
-            with container:
-                st.markdown(f"#### {title}")
-                ranking_fig = px.bar(
-                    ranking.sort_values(indicator), x=indicator, y="municipio_uf", orientation="h",
-                    labels={indicator: "%", "municipio_uf": ""},
-                )
-                ranking_fig.update_traces(marker_color=color, hovertemplate="%{y}<br>%{x:.1f}%<extra></extra>")
-                ranking_fig.update_layout(height=485, margin={"l": 0, "r": 18, "t": 10, "b": 0}, showlegend=False)
-                ranking_fig.update_xaxes(range=[min(0, float(ranking[indicator].min()) - 1), 100], ticksuffix="%")
-                st.plotly_chart(ranking_fig, use_container_width=True, config={"displayModeBar": False})
-
-    with profile_tab:
-        st.markdown("### Compare um município com o Brasil")
-        st.caption("A linha cinza mostra a mediana nacional de cada indicador disponível.")
-        profile_name = st.selectbox("Escolha um município", sorted(view["municipio_uf"].unique()))
-        profile = view.loc[view["municipio_uf"] == profile_name].iloc[0]
-        profile_left, profile_right = st.columns([.9, 1.7])
-        with profile_left:
-            st.markdown(f"#### {profile['nome_municipio']} — {profile['sigla_uf']}")
-            st.write(f"**Região:** {profile['regiao']}")
-            st.write(f"**População:** {format_number(profile['populacao_total'])}")
-            st.write(f"**Área:** {format_number(profile['area_km2'], 1)} km²")
-            st.write(f"**Prestadores SNIS:** {format_number(profile['qtd_prestadores_snis'])}")
-            if profile["flag_valores_ambiguos"]:
-                st.warning("Há indicadores divergentes entre prestadores.")
-            if profile["flag_valores_fora_faixa"]:
-                st.warning("Há pelo menos um valor fora da faixa esperada de 0–100.")
-        with profile_right:
-            profile_rows = []
-            for field, meta in INDICATOR_META.items():
-                value = profile.get(field)
-                if pd.notna(value):
-                    profile_rows.append({"Indicador": meta["short"], "Município": value, "Brasil (mediana)": frame[field].median()})
-            profile_frame = pd.DataFrame(profile_rows)
-            if profile_frame.empty:
-                st.info("Este município não possui indicadores SNIS disponíveis no recorte.")
-            else:
-                profile_long = profile_frame.melt("Indicador", var_name="Série", value_name="Percentual")
-                profile_fig = px.bar(
-                    profile_long, x="Percentual", y="Indicador", color="Série", barmode="group", orientation="h",
-                    labels={"Percentual": "%", "Indicador": ""}, color_discrete_map={"Município": "#3a86ff", "Brasil (mediana)": "#c4b5fd"},
-                )
-                profile_fig.update_layout(height=410, margin={"l": 0, "r": 20, "t": 10, "b": 0}, legend_title_text="")
-                profile_fig.update_xaxes(range=[0, 100], ticksuffix="%")
-                st.plotly_chart(profile_fig, use_container_width=True, config={"displayModeBar": False})
-
-    with quality_tab:
-        st.markdown("### Transparência do dado")
-        render_quality(view)
-        with st.expander("Sobre as fontes e as regras de consolidação"):
-            st.write(
-                "O dashboard combina o Censo Demográfico 2022 do IBGE com o Diagnóstico de Água e Esgoto 2022 do SNIS. "
-                "O mapa desta versão usa pontos centrais por UF; a malha municipal detalhada será adicionada em uma próxima camada."
-            )
-            st.markdown("Fonte SNIS: [Diagnósticos oficiais](https://www.gov.br/cidades/pt-br/acesso-a-informacao/acoes-e-programas/saneamento/snis/produtos-do-snis/diagnosticos-snis)")
 
 
 if __name__ == "__main__":

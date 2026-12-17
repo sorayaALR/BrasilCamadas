@@ -47,7 +47,7 @@ O código municipal usado pelo SNIS tem seis dígitos. O Censo do IBGE utiliza o
 
 As fórmulas e os campos usados pelo órgão devem ser consultados no [Glossário de Indicadores AE2022](https://www.gov.br/cidades/pt-br/acesso-a-informacao/acoes-e-programas/saneamento/snis/produtos-do-snis/diagnosticos/Glossario_Indicadores_AE2022.pdf).
 
-Na validação da edição baixada, `IN055`, `IN056`, `IN015`, `IN016`, `IN046` e `IN049` apresentaram valores em registros municipais. `IN023`, `IN024` e `IN047` permanecem no esquema para manter a rastreabilidade dos indicadores publicados, mas não apresentaram valor em registros municipais válidos nessa edição/arquivo. O dashboard deve exibir essa disponibilidade como ausência de dado, nunca como zero.
+Na validação da edição baixada, `IN055`, `IN056`, `IN015`, `IN016`, `IN046` e `IN049` apresentaram valores em registros municipais. `IN023`, `IN024` e `IN047` permanecem no esquema para manter a rastreabilidade dos indicadores publicados, mas não apresentaram valor em registros municipais válidos nessa edição/arquivo. O painel deve exibir essa disponibilidade como ausência de dado, nunca como zero.
 
 ## Regra de resumo municipal
 
