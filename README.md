@@ -1,5 +1,7 @@
 # Brasil em Camadas
 
+-------------------------- O projeto pode ser visto em https://brasilcamadas.streamlit.app ------------------------------
+
 Projeto de portfólio que integra dados públicos para explorar desigualdade, infraestrutura, serviços públicos e segurança nos municípios brasileiros.
 
 ## Visão do projeto
